@@ -24,6 +24,12 @@ import { HttpException, Logger } from '@nestjs/common'
 import { isFutures, isCoinm } from '../exchange/utils'
 import { Hedge, HedgeDocument } from '../schema/hedge.schema'
 
+/**
+ * Relative float residue: a debit short by at most this fraction of itself is
+ * treated as covered (spec 008). Same slack as OrderService's `fillGuard`.
+ */
+const residueRel = 1e-12
+
 export type CreateUserDto = {
   username: string
   key: string
@@ -368,11 +374,27 @@ export class UserService {
     }
     const wallet = await this.walletModel.findOne(filter).exec()
     // How much of each requested debit the wallet cannot cover.
-    const shortOf = (have: number, delta: number) =>
+    const rawShortOf = (have: number, delta: number) =>
       delta < 0 ? Math.max(0, -delta - Math.max(have, 0)) : 0
+    // A shortfall within float residue of the debit is not a shortfall: it is
+    // the same amount, a rounding step apart (spec 008). incWalletGuarded's
+    // tolerance is absolute (walletBalanceMin/2), and for assets counted in the
+    // billions one ulp is larger than that. Without this, a final fill whose
+    // release matches its lock exactly gets refused, and its proceeds with it.
+    const shortOf = (have: number, delta: number) => {
+      const short = rawShortOf(have, delta)
+      return short <= Math.abs(delta) * residueRel ? 0 : short
+    }
     const shortFree = shortOf(wallet?.free ?? 0, u.free)
     const shortLocked = shortOf(wallet?.locked ?? 0, u.locked)
     const shortfall = shortFree + shortLocked
+    // What `shortOf` forgave: the clamp below still lands on the floor, so the
+    // applied pair nets up to this much above the requested one.
+    const residue =
+      rawShortOf(wallet?.free ?? 0, u.free) -
+      shortFree +
+      rawShortOf(wallet?.locked ?? 0, u.locked) -
+      shortLocked
     // The most either field may be decremented by is everything the wallet has.
     const freeFloor = -Math.max(wallet?.free ?? 0, 0)
     const lockedFloor = -Math.max(wallet?.locked ?? 0, 0)
@@ -387,7 +409,7 @@ export class UserService {
     const locked =
       u.locked > 0 ? u.locked - shortfall : Math.max(u.locked, lockedFloor)
     const absorbed =
-      free + locked <= u.free + u.locked - walletBalanceMin &&
+      free + locked <= u.free + u.locked + residue - walletBalanceMin &&
       free >= freeFloor &&
       locked >= lockedFloor
     const applied =
