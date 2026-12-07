@@ -13,6 +13,7 @@ const FLOORS: Record<string, string> = {
   'body-parser': '2.4.0',
   multer: '2.5.0',
   'fast-uri': '3.1.9',
+  mongoose: '8.24.10',
 }
 
 const cmp = (a: string, b: string) => {
