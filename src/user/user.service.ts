@@ -140,11 +140,33 @@ export class UserService {
         })
         .then((l) => l.leverage)
     }
+    // `locked` is set and cleared by order fills keyed on each order's own
+    // positionSide, and in one-way mode an open and its close can carry
+    // different sides (BOTH vs LONG/SHORT): the close then unlocks a different
+    // row and this one stays locked with no position behind it. Confirm the
+    // lock against the position book before refusing (spec 009).
     if (current.locked && current.leverage !== leverage) {
-      throw new HttpException(
-        'Cannot change leverage with active position',
-        400,
+      const hedge =
+        (await this.hedgeModel
+          .findOne({ user: user._id })
+          .then((h) => h?.hedge)) ?? false
+      const open = await this.positionModel.exists({
+        user: user._id,
+        symbol,
+        status: PositionStatus.new,
+        ...(hedge && side !== PositionSide.both ? { positionSide: side } : {}),
+      })
+      if (open) {
+        throw new HttpException(
+          'Cannot change leverage with active position',
+          400,
+        )
+      }
+      await this.leverageModel.updateOne(
+        { _id: current._id },
+        { $set: { leverage, locked: false } },
       )
+      return leverage
     }
     if (current.leverage !== leverage) {
       await this.leverageModel.updateOne(
