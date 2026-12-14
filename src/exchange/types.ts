@@ -7,6 +7,11 @@ export const coinmMakerFee = 0.0001
  */
 export const asterUsdmMakerFee = 0
 export const asterUsdmTakerFee = 0.0004
+/**
+ * Aster spot: the venue's published base tier (maker 0.005 %, taker 0.04 %).
+ */
+export const asterSpotMakerFee = 0.00005
+export const asterSpotTakerFee = 0.0004
 
 export enum StatusEnum {
   ok = 'OK',
@@ -40,6 +45,7 @@ export enum ExchangeEnum {
   krakenUsdm = 'krakenUsdm',
   krakenCoinm = 'krakenCoinm',
   asterUsdm = 'asterUsdm',
+  aster = 'aster',
 }
 
 export type Ticker = {

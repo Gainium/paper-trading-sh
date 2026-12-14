@@ -6,6 +6,8 @@ import {
   coinmMakerFee,
   asterUsdmMakerFee,
   asterUsdmTakerFee,
+  asterSpotMakerFee,
+  asterSpotTakerFee,
 } from './types'
 
 export const sleep = (milliseconds: number): Promise<void> => {
@@ -89,6 +91,9 @@ export const paperFees = (
 ): { maker: number; taker: number } => {
   if (exchange === ExchangeEnum.asterUsdm) {
     return { maker: asterUsdmMakerFee, taker: asterUsdmTakerFee }
+  }
+  if (exchange === ExchangeEnum.aster) {
+    return { maker: asterSpotMakerFee, taker: asterSpotTakerFee }
   }
   if (!isFutures(exchange)) {
     return { maker: spotMakerFee, taker: spotMakerFee }
