@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file.  
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.6] - 2026-12-14
+
+### Security
+
+- Update mongoose to 9.x (MongoDB driver 7.9) and force patched engine.io, ws and cross-spawn releases
+
 ## [1.4.5] - 2026-12-09
 
 ### Fixed
