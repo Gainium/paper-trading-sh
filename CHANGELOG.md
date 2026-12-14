@@ -2,6 +2,13 @@
 All notable changes to this project will be documented in this file.  
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-14
+
+### Added
+
+- Aster spot (`aster`) as a simulated venue: spot wallet fills, prices from the venue's trade stream, maker 0.005 % / taker 0.04 % fees
+- Aster USDⓈ-M perpetuals (`asterUsdm`) as a simulated venue: linear futures, prices from the venue's trade stream, maker 0 % / taker 0.04 % fees
+
 ## [1.4.6] - 2026-12-14
 
 ### Security
