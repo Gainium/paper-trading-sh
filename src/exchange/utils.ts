@@ -1,4 +1,12 @@
-import { Ticker, ExchangeEnum } from './types'
+import {
+  Ticker,
+  ExchangeEnum,
+  spotMakerFee,
+  usdmMakerFee,
+  coinmMakerFee,
+  asterUsdmMakerFee,
+  asterUsdmTakerFee,
+} from './types'
 
 export const sleep = (milliseconds: number): Promise<void> => {
   return new Promise((resolve) => setTimeout(resolve, milliseconds))
@@ -57,6 +65,7 @@ export const isFutures = (exchange: ExchangeEnum) => {
     ExchangeEnum.hyperliquidLinear,
     ExchangeEnum.krakenUsdm,
     ExchangeEnum.krakenCoinm,
+    ExchangeEnum.asterUsdm,
   ].includes(exchange)
 }
 
@@ -69,4 +78,22 @@ export const isCoinm = (exchange: ExchangeEnum) => {
     ExchangeEnum.bitgetCoinm,
     ExchangeEnum.krakenCoinm,
   ].includes(exchange)
+}
+
+/**
+ * The simulated maker / taker fee rates for an exchange: the market type's
+ * default, unless the venue has its own (Aster).
+ */
+export const paperFees = (
+  exchange: ExchangeEnum,
+): { maker: number; taker: number } => {
+  if (exchange === ExchangeEnum.asterUsdm) {
+    return { maker: asterUsdmMakerFee, taker: asterUsdmTakerFee }
+  }
+  if (!isFutures(exchange)) {
+    return { maker: spotMakerFee, taker: spotMakerFee }
+  }
+  return isCoinm(exchange)
+    ? { maker: coinmMakerFee, taker: coinmMakerFee * 5 }
+    : { maker: usdmMakerFee, taker: usdmMakerFee * 2 }
 }

@@ -1,6 +1,12 @@
 export const spotMakerFee = 0.001
 export const usdmMakerFee = 0.0002
 export const coinmMakerFee = 0.0001
+/**
+ * Aster USDⓈ-M: the venue's own default tier, as `GET /fapi/v3/commissionRate`
+ * returns it (maker 0, taker 0.04 %).
+ */
+export const asterUsdmMakerFee = 0
+export const asterUsdmTakerFee = 0.0004
 
 export enum StatusEnum {
   ok = 'OK',
@@ -33,6 +39,7 @@ export enum ExchangeEnum {
   kraken = 'kraken',
   krakenUsdm = 'krakenUsdm',
   krakenCoinm = 'krakenCoinm',
+  asterUsdm = 'asterUsdm',
 }
 
 export type Ticker = {

@@ -14,14 +14,9 @@ import {
   PositionStatus,
   PositionSide,
 } from '../schema/positions.schema'
-import {
-  ExchangeEnum,
-  spotMakerFee,
-  usdmMakerFee,
-  coinmMakerFee,
-} from '../exchange/types'
+import { ExchangeEnum } from '../exchange/types'
 import { HttpException, Logger } from '@nestjs/common'
-import { isFutures, isCoinm } from '../exchange/utils'
+import { paperFees } from '../exchange/utils'
 import { Hedge, HedgeDocument } from '../schema/hedge.schema'
 
 /**
@@ -78,16 +73,7 @@ export class UserService {
 
   async create(createUserDto: CreateUserDto): Promise<{ userId: string }> {
     const exchange = createUserDto.balance[0].exchange
-    const makerFee = isFutures(exchange)
-      ? isCoinm(exchange)
-        ? coinmMakerFee
-        : usdmMakerFee
-      : spotMakerFee
-    const takerFee = isFutures(exchange)
-      ? isCoinm(exchange)
-        ? coinmMakerFee * 5
-        : usdmMakerFee * 2
-      : spotMakerFee
+    const { maker: makerFee, taker: takerFee } = paperFees(exchange)
     const createdUser = new this.userModel({
       username: createUserDto.username,
       key: createUserDto.key,

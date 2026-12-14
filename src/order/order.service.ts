@@ -15,16 +15,8 @@ import { Cron, CronExpression } from '@nestjs/schedule'
 import { UserService } from '../user/user.service'
 import { UserDocument } from '../schema/user.schema'
 import { ExchangeService } from '../exchange/exchange.service'
-import {
-  ExchangeEnum,
-  ExchangeInfo,
-  Ticker,
-  spotMakerFee,
-  usdmMakerFee,
-  coinmMakerFee,
-  Tick,
-} from '../exchange/types'
-import { isFutures, isCoinm } from '../exchange/utils'
+import { ExchangeEnum, ExchangeInfo, Ticker, Tick } from '../exchange/types'
+import { isFutures, isCoinm, paperFees } from '../exchange/utils'
 import { paperOrderFee } from './fees'
 import { UserGateway } from '../ws/user.gateway'
 import { IdMute, IdMutex } from '../utils/mutex'
@@ -1092,17 +1084,7 @@ export class OrderService implements OnModuleInit {
   }
 
   private getUserFee(type: 'taker' | 'maker', exchange: ExchangeEnum) {
-    return type === 'maker'
-      ? isFutures(exchange)
-        ? isCoinm(exchange)
-          ? coinmMakerFee
-          : usdmMakerFee
-        : spotMakerFee
-      : isFutures(exchange)
-        ? isCoinm(exchange)
-          ? coinmMakerFee * 5
-          : usdmMakerFee * 2
-        : spotMakerFee
+    return paperFees(exchange)[type]
   }
 
   private async getLatestPriceInExchange(
