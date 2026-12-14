@@ -47,7 +47,7 @@ export class Order {
   symbol: string
 
   @Prop({ required: true, type: mongoose.Schema.Types.ObjectId, ref: 'User' })
-  user: mongoose.Schema.Types.ObjectId
+  user: mongoose.Types.ObjectId
 
   @Prop({ required: true, enum: ExchangeEnum })
   exchange: ExchangeEnum
@@ -88,7 +88,7 @@ export type OrderDataType = {
   fee: number
   feePerc?: number
   symbol: string
-  user: mongoose.Schema.Types.ObjectId
+  user: mongoose.Types.ObjectId
   exchange: ExchangeEnum
   status: OrderStatus
   type: OrderType

@@ -10,7 +10,7 @@ export class Leverage {
   symbol: string
 
   @Prop({ required: true, type: mongoose.Schema.Types.ObjectId, ref: 'User' })
-  user: mongoose.Schema.Types.ObjectId
+  user: mongoose.Types.ObjectId
 
   @Prop({ required: true })
   leverage: number
@@ -33,7 +33,7 @@ export type LeverageDataType = {
   symbol: string
   leverage: number
   locked: boolean
-  user: mongoose.Schema.Types.ObjectId
+  user: mongoose.Types.ObjectId
   createdAt: Date
   updatedAt: Date
   id: string

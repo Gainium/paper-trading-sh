@@ -62,7 +62,7 @@ export class Position {
   status: PositionStatus
 
   @Prop({ required: true, type: mongoose.Schema.Types.ObjectId, ref: 'User' })
-  user: mongoose.Schema.Types.ObjectId
+  user: mongoose.Types.ObjectId
 
   @Prop({ required: true, enum: ExchangeEnum })
   exchange: ExchangeEnum
@@ -95,7 +95,7 @@ export type PositionDataType = {
   liquidationPrice: number
   positionSide: PositionSide
   positionAmt: number
-  user: mongoose.Schema.Types.ObjectId
+  user: mongoose.Types.ObjectId
   exchange: ExchangeEnum
   createdAt: Date
   updatedAt: Date

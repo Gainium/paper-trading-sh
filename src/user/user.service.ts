@@ -104,7 +104,7 @@ export class UserService {
     createUserDto.balance.forEach((b) => {
       wallets.push(
         this.walletModel.create({
-          user: createdUser,
+          user: createdUser._id,
           exchange: b.exchange,
           free: b.amount,
           locked: 0,
@@ -323,7 +323,7 @@ export class UserService {
    * credits to skip is reported as failed rather than contained.
    */
   async increaseUserBalance(
-    user: mongoose.Schema.Types.ObjectId | mongoose.Types.ObjectId,
+    user: mongoose.Types.ObjectId | string,
     ...updates: { asset: string; free: number; locked: number }[]
   ): Promise<WalletDeltaResult> {
     const isDebit = (u: { free: number; locked: number }) =>
@@ -387,7 +387,7 @@ export class UserService {
    * contained is an error.
    */
   private async applyWalletDelta(
-    user: mongoose.Schema.Types.ObjectId | mongoose.Types.ObjectId,
+    user: mongoose.Types.ObjectId | string,
     u: { asset: string; free: number; locked: number },
   ): Promise<WalletDeltaResult> {
     const filter = { user: user, asset: u.asset }
@@ -481,7 +481,7 @@ export class UserService {
   /** First write for a (user, asset) pair: the guarded $inc matches nothing. */
   private async upsertWallet(
     filter: {
-      user: mongoose.Schema.Types.ObjectId | mongoose.Types.ObjectId
+      user: mongoose.Types.ObjectId | string
       asset: string
     },
     u: { asset: string; free: number; locked: number },
@@ -506,7 +506,7 @@ export class UserService {
 
   private async incWalletGuarded(
     filter: {
-      user: mongoose.Schema.Types.ObjectId | mongoose.Types.ObjectId
+      user: mongoose.Types.ObjectId | string
       asset: string
     },
     free: number,
@@ -534,7 +534,7 @@ export class UserService {
   }
 
   async setUserBalance(
-    user: mongoose.Schema.Types.ObjectId | mongoose.Types.ObjectId,
+    user: mongoose.Types.ObjectId | string,
     updates: { asset: string; free: number; locked: number },
   ): Promise<void> {
     this.walletModel

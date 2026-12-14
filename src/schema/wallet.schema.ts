@@ -13,7 +13,7 @@ export const walletBalanceMin = -2.220446049250313e-8
 @Schema({ timestamps: true, collection: 'paperWallets' })
 export class Wallet {
   @Prop({ required: true, type: mongoose.Schema.Types.ObjectId, ref: 'User' })
-  user: mongoose.Schema.Types.ObjectId
+  user: mongoose.Types.ObjectId
 
   @Prop({ required: false, enum: ExchangeEnum })
   exchange: ExchangeEnum

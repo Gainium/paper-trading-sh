@@ -1,5 +1,5 @@
 import { InjectModel } from '@nestjs/mongoose'
-import { Model, Schema, Types, UpdateWriteOpResult } from 'mongoose'
+import { Model, Types, UpdateWriteOpResult } from 'mongoose'
 import {
   Order,
   OrderDataType,
@@ -510,7 +510,7 @@ export class OrderService implements OnModuleInit {
       secret,
     )
     const request = {
-      user,
+      user: user._id,
       status: OrderStatus.CREATED,
     }
     if (symbol) {
@@ -742,7 +742,10 @@ export class OrderService implements OnModuleInit {
     user: UserDocument,
     expired?: boolean,
   ) {
-    const order = await this.orderModel.findOne({ externalId: orderId, user })
+    const order = await this.orderModel.findOne({
+      externalId: orderId,
+      user: user._id,
+    })
     if (
       !order ||
       order.status === OrderStatus.FILLED ||
@@ -1177,7 +1180,7 @@ export class OrderService implements OnModuleInit {
         fee,
         feePerc,
         symbol: order.symbol,
-        user: user.id,
+        user: user._id,
         exchange: order.exchange,
         status: OrderStatus.FILLED,
         side: order.side,
@@ -1198,7 +1201,7 @@ export class OrderService implements OnModuleInit {
         fee,
         feePerc,
         symbol: order.symbol,
-        user: user.id,
+        user: user._id,
         exchange: order.exchange,
         status: OrderStatus.FILLED,
         side: order.side,
@@ -1312,10 +1315,10 @@ export class OrderService implements OnModuleInit {
 
   @IdMute(
     commonMutex,
-    (user: Schema.Types.ObjectId, symbol: string) => `${user}-${symbol}`,
+    (user: Types.ObjectId, symbol: string) => `${user}-${symbol}`,
   )
   private async lockLeverage(
-    user: Schema.Types.ObjectId,
+    user: Types.ObjectId,
     symbol: string,
     side: PositionSide,
   ) {
@@ -1327,10 +1330,10 @@ export class OrderService implements OnModuleInit {
 
   @IdMute(
     commonMutex,
-    (user: Schema.Types.ObjectId, symbol: string) => `${user}-${symbol}`,
+    (user: Types.ObjectId, symbol: string) => `${user}-${symbol}`,
   )
   private async unLockLeverage(
-    user: Schema.Types.ObjectId,
+    user: Types.ObjectId,
     symbol: string,
     side: PositionSide,
   ) {
@@ -1620,7 +1623,7 @@ export class OrderService implements OnModuleInit {
 
   /** Returns false when the wallet could not cover the whole delta set. */
   private async updateBalance(
-    user: Schema.Types.ObjectId | Types.ObjectId,
+    user: Types.ObjectId | string,
     ...data: { asset: string; free: number; locked: number }[]
   ): Promise<boolean> {
     if (!data.length) {
@@ -1693,7 +1696,7 @@ export class OrderService implements OnModuleInit {
       fee: 0,
       feePerc: this.getUserFee('maker', order.exchange),
       symbol: order.symbol,
-      user: user,
+      user: user._id,
       exchange: order.exchange,
       status: OrderStatus.CREATED,
       type: order.type,
